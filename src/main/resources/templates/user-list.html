@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- 引入 Thymeleaf 命名空间，这是使用 th: 标签的前提 -->
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理系统</title>
+    <!-- 引入外部静态资源（如CSS），Thymeleaf会自动处理路径 -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. 文本渲染：使用 ${} 获取后端传递的变量 -->
+    <h1>欢迎，<span th:text="${adminName}">管理员</span>！</h1>
+    <p>当前系统时间：<span th:text="${#dates.format(currentTime, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+
+    <!-- 2. 条件判断：如果列表为空，显示提示信息 -->
+    <div th:if="${#lists.isEmpty(userList)}" class="alert">
+        暂无用户数据，请先添加用户。
+    </div>
+
+    <!-- 3. 列表遍历：使用 th:each 遍历集合，th:object 绑定当前对象 -->
+    <table th:unless="${#lists.isEmpty(userList)}" border="1" cellpadding="10" cellspacing="0">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>邮箱</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${userList}">
+            <td th:text="${user.id}">1</td>
+            <td th:text="${user.name}">张三</td>
+            <td th:text="${user.email}">zhangsan@example.com</td>
+            <td>
+                <!-- 条件样式：如果用户处于激活状态，字体显示为绿色 -->
+                <span th:text="${user.active ? '激活' : '禁用'}"
+                      th:classappend="${user.active} ? 'text-green' : 'text-red'">
+                        激活
+                    </span>
+            </td>
+            <td>
+                <!-- URL 重写：使用 @{...} 动态拼接带有参数的URL -->
+                <a th:href="@{/users/edit/{id}(id=${user.id})}">编辑</a>
+                <a th:href="@{/users/delete/{id}(id=${user.id})}"
+                   onclick="return confirm('确定要删除该用户吗？');">删除</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 4. 表单数据绑定：th:action 绑定提交路径，th:object 绑定表单对象 -->
+    <div class="form-section">
+        <h3>添加新用户</h3>
+        <form th:action="@{/users/add}" th:object="${newUser}" method="post">
+            <label>姓名：<input type="text" th:field="*{name}" required></label><br><br>
+            <label>邮箱：<input type="email" th:field="*{email}" required></label><br><br>
+            <button type="submit">提交</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+spring:
+  server:
+    port: 8081
+  dataSource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: jdbc:mysql://59.110.154.203:3306/study
+    username: root
+    password: root
+  redis:
+    host: 59.110.154.203
+    port: 6379
+    database: 0
